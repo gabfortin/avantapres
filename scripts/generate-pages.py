@@ -1,24 +1,4 @@
 #!/usr/bin/env python3
-"""
-Génère une page de partage par lieu dans lieu/<id>/ :
-
-- lieu/<id>/index.html : porte les balises Open Graph / Twitter propres au
-  lieu (titre, description, image) pour que l'aperçu soit le bon quand on
-  colle le lien sur Facebook, iMessage, etc. (ces plateformes n'exécutent
-  pas le JavaScript), puis redirige le visiteur vers la carte avec le
-  panneau du lieu ouvert (/?lieu=<id>).
-- lieu/<id>/og.jpg : image d'aperçu 1200×630, photos avant | après côte à
-  côte.
-
-Met aussi à jour sitemap.xml et supprime les dossiers de lieux retirés de
-data/points.json.
-
-Nécessite Pillow (`pip install Pillow`). Relancé automatiquement par
-.github/workflows/generer-pages.yml à chaque modification de
-data/points.json ou des photos.
-
-Usage : python3 scripts/generate-pages.py
-"""
 import html
 import json
 import os

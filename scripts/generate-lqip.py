@@ -1,16 +1,4 @@
 #!/usr/bin/env python3
-"""
-Regénère data/image-lqip.json : pour chaque photo référencée dans
-data/points.json, génère une minuscule vignette floutée encodée en base64
-(utilisée comme placeholder pendant le chargement de la vraie image) ainsi
-que ses dimensions réelles (utilisées pour calculer le ratio du comparateur
-avant/après sans attendre le chargement des photos).
-
-Nécessite Pillow (`pip install Pillow`). À relancer après avoir ajouté ou
-remplacé des photos dans data/points/.
-
-Usage : python3 scripts/generate-lqip.py
-"""
 import json
 import os
 import base64

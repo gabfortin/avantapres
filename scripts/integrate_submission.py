@@ -1,18 +1,4 @@
 #!/usr/bin/env python3
-"""
-Intègre une soumission publique créée via un des gabarits d'issue GitHub :
-« Proposer un nouveau lieu » (ajoute une entrée dans data/points.json) ou
-« Proposer une modification » (met à jour une entrée existante). Lequel des
-deux est déterminé par la présence du champ « Lien du lieu à modifier ».
-
-Appelé par le workflow .github/workflows/integrer-lieu.yml quand le label
-d'approbation est ajouté sur une issue. Pas destiné à un usage manuel.
-
-Variables d'environnement attendues :
-  ISSUE_BODY   corps markdown de l'issue (rendu des réponses au gabarit)
-  ISSUE_NUMBER numéro de l'issue
-  ERROR_FILE   chemin où écrire un message d'erreur lisible en cas d'échec
-"""
 import json
 import os
 import re
@@ -48,9 +34,7 @@ def fail(message):
 
 
 def parse_issue_body(body):
-    """Découpe le corps markdown d'une issue-form en {libellé: valeur}."""
     sections = re.split(r'(?m)^### (.+)$', body)
-    # sections[0] est le texte avant le premier titre (vide normalement)
     valeurs = {}
     for i in range(1, len(sections), 2):
         label = sections[i].strip()
@@ -108,9 +92,6 @@ def extraire_id_lieu(texte):
 
 
 def extraire_url_image(texte, nom_champ):
-    # GitHub insère du markdown (![alt](url)) pour un glisser-déposer, mais
-    # du HTML (<img src="url" ...>) pour certaines images collées (ex.
-    # captures d'écran redimensionnables) — les deux formes sont valides.
     m = re.search(r'!\[[^\]]*\]\((https?://[^\s)]+)\)', texte)
     if not m:
         m = re.search(r'<img\b[^>]*\bsrc=["\'](https?://[^"\']+)["\']', texte, re.IGNORECASE)
