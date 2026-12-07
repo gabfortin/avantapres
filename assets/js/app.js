@@ -84,11 +84,6 @@
     'nicolas jolicoeur': 'https://www.jolicoeurmtl.com'
   };
 
-  // A point can belong to several categories (e.g. a street that's both
-  // "espace-pieton" and "vegetalisation"). `types` is the array form; the
-  // older singular `type` field is still read for any point that hasn't
-  // been migrated. The first entry is the "primary" type, used wherever
-  // a point can only show one color/icon (map pin, popup button).
   function pinTypesOf(pt) {
     const raw = Array.isArray(pt.types) ? pt.types : (pt.type ? [pt.type] : []);
     const valid = raw.filter((t) => PIN_TYPES[t]);
@@ -158,11 +153,8 @@
     L.control.zoom({ position: 'bottomright' }).addTo(state.map);
     L.control.attribution({ position: 'bottomright' }).addTo(state.map);
 
-    // Fond de carte : OpenFreeMap (Positron, ou Dark en mode sombre), posé par assets/vendor/carte/carte.js
   }
 
-  // Animation d'attente (base commune assets/js/chargement.js, scène
-  // assets/css/chargement-balayage.css) : le comparateur révèle la rue verdie.
   const SCENE_BALAYAGE = '<span class="a-avant"></span><span class="a-apres"><i class="a-arbre a-arbre-1"></i>' +
     '<i class="a-arbre a-arbre-2"></i><i class="a-arbre a-arbre-3"></i><i class="a-piste"></i></span><span class="a-poignee"></span>';
 
@@ -182,7 +174,7 @@
       ]);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       if (lqipRes && lqipRes.ok) {
-        try { state.lqip = await lqipRes.json(); } catch (err) { /* placeholders optional */ }
+        try { state.lqip = await lqipRes.json(); } catch (err) {  }
       }
       const points = await res.json();
       state.points = points;
@@ -213,11 +205,6 @@
   }
 
   function renderMarkers(points) {
-    // Leaflet's popup pane lives inside .leaflet-map-pane, which has its own
-    // position+z-index+transform and therefore its own stacking context —
-    // no z-index on the popup can ever escape above the floating header,
-    // which lives outside that context. Pan the map instead, so a popup
-    // never opens underneath the header/sidebar in the first place.
     const headerClearance = Math.ceil(document.querySelector('.site-header').getBoundingClientRect().bottom) + 16;
 
     points.forEach((pt) => {
@@ -264,9 +251,6 @@
       state.markers.set(pt.id, { marker, data: pt });
     });
 
-    // Frame every point by default instead of a hand-picked zoom/center —
-    // avoids re-tuning this each time a point lands in a new, farther-out
-    // borough (e.g. Ville-Marie, Le Sud-Ouest).
     if (points.length) {
       const bounds = L.latLngBounds(points.map((p) => [p.lat, p.lng]));
       state.map.fitBounds(bounds, {
@@ -360,11 +344,11 @@
         banner.classList.add('hidden');
         return;
       }
-    } catch (err) { /* localStorage indisponible (navigation privée, etc.) */ }
+    } catch (err) {  }
 
     document.getElementById('mission-banner-close').addEventListener('click', () => {
       banner.classList.add('hidden');
-      try { localStorage.setItem(MISSION_BANNER_KEY, '1'); } catch (err) { /* ignore */ }
+      try { localStorage.setItem(MISSION_BANNER_KEY, '1'); } catch (err) {  }
     });
   }
 
@@ -452,8 +436,6 @@
     return url.toString();
   }
 
-  // Lien partagé : la page statique lieu/<id>/ porte l'aperçu (image, titre)
-  // propre au lieu pour les réseaux sociaux, puis redirige vers ?lieu=<id>.
   function shareUrl(id) {
     return new URL(`lieu/${encodeURIComponent(id)}/`, window.location.href.split(/[?#]/)[0]).toString();
   }
@@ -482,7 +464,7 @@
     if (navigator.share) {
       try {
         await navigator.share({ title: `${pt.title} — Avant / Après`, url });
-      } catch (err) { /* partage annulé */ }
+      } catch (err) {  }
       return;
     }
     const btn = document.getElementById('detail-share');
@@ -611,8 +593,6 @@
       before.style.clipPath = `inset(0 ${100 - currentPct}% 0 0)`;
       handle.style.left = `${currentPct}%`;
 
-      // Fade each date badge out over BADGE_FADE_RANGE px as the handle
-      // approaches/covers it, instead of snapping to hidden at a fixed point.
       const handleX = rect.width * currentPct / 100;
       const beforeSafe = brWidth + 12;
       const afterSafe = rect.width - arWidth - 12;
@@ -648,10 +628,6 @@
     root._sliderAbort = ac;
 
     function onPointerDown(e) {
-      // Pointer capture retargets the subsequent click to `root`, so a press
-      // starting on the fullscreen button would never reach its own click
-      // handler — let that button handle its own clicks instead of starting
-      // a drag.
       if (e.target.closest('.ba-fullscreen-btn')) return;
 
       root.setPointerCapture(e.pointerId);
@@ -694,9 +670,6 @@
     else applyCombinedAspectRatio(root, pt);
   }
 
-  // Match the container to the smaller photo's format so both images share
-  // the same crop shape — the larger one gets cropped (via object-fit:
-  // cover) to fit, the smaller one is never touched.
   function smallerDimsRatio(afterDim, beforeDim) {
     if (!afterDim || !beforeDim) return null;
     const afterArea = afterDim.w * afterDim.h;
@@ -713,9 +686,6 @@
     );
   }
 
-  // Resolves the comparison aspect ratio instantly from the LQIP manifest
-  // (which already knows each photo's real dimensions) when available,
-  // falling back to waiting on the actual <img> elements otherwise.
   function resolveComparisonRatio(root, pt, cb) {
     const ratio = smallerDimsRatio(lqipFor(pt.after.image), lqipFor(pt.before.image));
     if (ratio) { cb(ratio); return; }
@@ -758,9 +728,6 @@
       root.style.width = `${Math.round(width)}px`;
       root.style.height = `${Math.round(height)}px`;
 
-      // The slider was measured (handle position, badge fade) at its
-      // pre-fit size — often 0×0, before this explicit width/height landed.
-      // Re-trigger that measurement now that the real box size is known.
       window.dispatchEvent(new Event('resize'));
     });
   }

@@ -112,6 +112,8 @@ sa date) si un service externe est ajouté.
 - Polices [Inter](https://fonts.google.com/specimen/Inter) et [Poppins](https://fonts.google.com/specimen/Poppins) (SIL OFL 1.1), hébergées dans `fonts/` (modèle commun `outils/communs/polices/`)
 - Fond de carte © les contributeurs d'[OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL)
 
+Repères dans le code : [`CODE.md`](CODE.md) (le code publié n'a pas de commentaires ; les fichiers communs sont expliqués dans `outils/communs/CODE.md`).
+
 ## Auteurs
 
 Développé par [Gabriel Fortin](https://gabfortin.com) et Alex Norris, avec
